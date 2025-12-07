@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konverter Mata Uang Sederhana</title>
+    <style>
+        /* CSS untuk Styling (Gaya) */
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f4f4f9;
+            margin: 0;
+            /* Penting: Memastikan body adalah konteks penempatan untuk elemen fixed */
+            position: relative; 
+            overflow: hidden; /* Mencegah scroll karena watermark */
+        }
+        
+        /* --- CSS WATERMARK BARU --- */
+        .watermark {
+            position: fixed; /* Menetapkan posisi tetap di layar */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg); /* Memposisikan di tengah dan memutar */
+            font-size: 5em; /* Ukuran teks besar */
+            color: rgba(0, 0, 0, 0.05); /* Warna sangat transparan (5%) */
+            pointer-events: none; /* Penting! Membuat elemen tidak dapat diklik */
+            z-index: 9999; /* Memastikan watermark di atas elemen lain */
+            font-weight: bold;
+            white-space: nowrap; /* Mencegah teks terpotong */
+        }
+        
+        /* --- CSS ANIMASI DAN CONTAINER ASLI (DISINGKAT) --- */
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2); 
+            width: 100%;
+            max-width: 400px;
+            opacity: 0; 
+            transform: translateY(-20px);
+            animation: fadeInDown 0.6s ease-out forwards;
+            z-index: 10; /* Pastikan container di atas watermark */
+        }
+        
+        @keyframes fadeInDown {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        input[type="number"]:focus, select:focus {
+            border-color: #00aaff;
+            box-shadow: 0 0 8px rgba(0, 170, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        #hasilKonversi {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px dashed #007bff;
+            border-radius: 5px;
+            background-color: #e9f5ff;
+            font-size: 1.1em;
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+            transition: all 0.3s ease-out;
+        }
+        
+        .result-pop {
+            transform: scale(1.05); 
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.6);
+        }
+
+        h2 { text-align: center; color: #333; margin-bottom: 20px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input[type="number"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box; 
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="watermark">men leywin</div>
+<div class="container">
+    <h2>💰 Konverter Mata Uang</h2>
+
+    <div class="input-group">
+        <label for="jumlah">Jumlah:</label>
+        <input type="number" id="jumlah" value="10" min="0">
+    </div>
+    <div class="input-group">
+        <label for="dariMataUang">Dari Mata Uang:</label>
+        <select id="dariMataUang">
+            <option value="IDR">Rupiah Indonesia (IDR)</option>
+            <option value="USD" selected>Dolar AS (USD)</option>
+            <option value="EUR">Euro (EUR)</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label for="keMataUang">Ke Mata Uang:</label>
+        <select id="keMataUang">
+            <option value="IDR" selected>Rupiah Indonesia (IDR)</option>
+            <option value="USD">Dolar AS (USD)</option>
+            <option value="EUR">Euro (EUR)</option>
+        </select>
+    </div>
+
+    <button onclick="konversi()">Konversi</button>
+
+    <div id="hasilKonversi">
+        Hasil akan muncul di sini.
+    </div>
+</div>
+
+<script>
+    // JavaScript tidak berubah, hanya CSS/HTML yang ditambahkan
+    const nilaiTukar = {
+        'USD': 1.0, 
+        'IDR': 15500, 
+        'EUR': 0.92, 
+    };
+
+    function konversi() {
+        const jumlah = parseFloat(document.getElementById('jumlah').value);
+        const dari = document.getElementById('dariMataUang').value;
+        const ke = document.getElementById('keMataUang').value;
+        const hasilElement = document.getElementById('hasilKonversi');
+
+        hasilElement.classList.remove('result-pop');
+
+        if (isNaN(jumlah) || jumlah <= 0) {
+            hasilElement.textContent = "Masukkan jumlah yang valid.";
+            return;
+        }
+
+        let jumlahDalamUSD;
+        if (dari === 'IDR') {
+            jumlahDalamUSD = jumlah / nilaiTukar['IDR'];
+        } else if (dari === 'EUR') {
+            jumlahDalamUSD = jumlah / nilaiTukar['EUR'];
+        } else {
+            jumlahDalamUSD = jumlah;
+        }
+        
+        let hasil;
+        let simbolMataUang = '';
+        
+        if (ke === 'IDR') {
+            hasil = jumlahDalamUSD * nilaiTukar['IDR'];
+            simbolMataUang = 'Rp ';
+        } else if (ke === 'EUR') {
+            hasil = jumlahDalamUSD * nilaiTukar['EUR'];
+            simbolMataUang = '€ ';
+        } else {
+            hasil = jumlahDalamUSD;
+            simbolMataUang = '$ ';
+        }
+
+        const hasilTerformat = hasil.toFixed(ke === 'IDR' ? 0 : 2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+        hasilElement.textContent = `${jumlah} ${dari} = ${simbolMataUang}${hasilTerformat} ${ke}`;
+        
+        setTimeout(() => {
+            hasilElement.classList.add('result-pop');
+            setTimeout(() => {
+                hasilElement.classList.remove('result-pop');
+            }, 300);
+        }, 0);
+    }
+    
+    konversi();
+</script>
+
+</body>
+  </html>
+  
